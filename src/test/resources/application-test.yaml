@@ -1,0 +1,8 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/portal_test
+    username: tester
+    password: test_only
+  data:
+    redis:
+      database: 1

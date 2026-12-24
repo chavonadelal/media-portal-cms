@@ -1,0 +1,1260 @@
+{
+  "info": {
+    "name": "Медиапортал • CRUD и рейтинг",
+    "description": "Запускайте папки по порядку. Создание сохраняет ID в переменных коллекции. В конце удаляются только созданные коллекцией материалы.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8080",
+      "type": "string"
+    },
+    {
+      "key": "articleId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "videoId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "podcastId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Статьи",
+      "item": [
+        {
+          "name": "Создать",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/articles",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "articles"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Как записать интервью\",\n  \"text\": \"Сначала подготовьте вопросы.\",\n  \"author\": \"Анна Орлова\",\n  \"publicationDate\": \"2026-03-20\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Выдан идентификатор и заголовок Location\", () => {",
+                  "    pm.expect(body.id).to.be.above(0);",
+                  "    pm.expect(pm.response.headers.get(\"Location\")).to.include(\"/api/articles/\" + body.id);",
+                  "});",
+                  "pm.collectionVariables.set(\"articleId\", String(body.id));",
+                  "pm.test(\"Все поля совпадают\", () => {",
+                  "    pm.expect(body).to.deep.equal({id: Number(pm.collectionVariables.get(\"articleId\")), ...{\"title\":\"Как записать интервью\",\"text\":\"Сначала подготовьте вопросы.\",\"author\":\"Анна Орлова\",\"publicationDate\":\"2026-03-20\"}});",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Получить список",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/articles",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "articles"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Созданный материал есть в списке\", () => {",
+                  "    pm.expect(body.some(x => x.id === Number(pm.collectionVariables.get(\"articleId\")))).to.equal(true);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Получить по ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/articles/{{articleId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "articles",
+                "{{articleId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Все поля совпадают\", () => {",
+                  "    pm.expect(body).to.deep.equal({id: Number(pm.collectionVariables.get(\"articleId\")), ...{\"title\":\"Как записать интервью\",\"text\":\"Сначала подготовьте вопросы.\",\"author\":\"Анна Орлова\",\"publicationDate\":\"2026-03-20\"}});",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Повторить просмотр",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/articles/{{articleId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "articles",
+                "{{articleId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Все поля совпадают\", () => {",
+                  "    pm.expect(body).to.deep.equal({id: Number(pm.collectionVariables.get(\"articleId\")), ...{\"title\":\"Как записать интервью\",\"text\":\"Сначала подготовьте вопросы.\",\"author\":\"Анна Орлова\",\"publicationDate\":\"2026-03-20\"}});",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Обновить",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/articles/{{articleId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "articles",
+                "{{articleId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Как записать интервью в студии\",\n  \"text\": \"Проверьте микрофоны и запишите пробный фрагмент.\",\n  \"author\": \"Анна Орлова\",\n  \"publicationDate\": \"2026-03-21\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Все поля совпадают\", () => {",
+                  "    pm.expect(body).to.deep.equal({id: Number(pm.collectionVariables.get(\"articleId\")), ...{\"title\":\"Как записать интервью в студии\",\"text\":\"Проверьте микрофоны и запишите пробный фрагмент.\",\"author\":\"Анна Орлова\",\"publicationDate\":\"2026-03-21\"}});",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Проверить обновление",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/articles/{{articleId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "articles",
+                "{{articleId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Все поля совпадают\", () => {",
+                  "    pm.expect(body).to.deep.equal({id: Number(pm.collectionVariables.get(\"articleId\")), ...{\"title\":\"Как записать интервью в студии\",\"text\":\"Проверьте микрофоны и запишите пробный фрагмент.\",\"author\":\"Анна Орлова\",\"publicationDate\":\"2026-03-21\"}});",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Видео",
+      "item": [
+        {
+          "name": "Создать",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/videos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "videos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"В студии\",\n  \"url\": \"https://example.org/studio.mp4\",\n  \"durationSeconds\": 180\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Выдан идентификатор и заголовок Location\", () => {",
+                  "    pm.expect(body.id).to.be.above(0);",
+                  "    pm.expect(pm.response.headers.get(\"Location\")).to.include(\"/api/videos/\" + body.id);",
+                  "});",
+                  "pm.collectionVariables.set(\"videoId\", String(body.id));",
+                  "pm.test(\"Все поля совпадают\", () => {",
+                  "    pm.expect(body).to.deep.equal({id: Number(pm.collectionVariables.get(\"videoId\")), ...{\"title\":\"В студии\",\"url\":\"https://example.org/studio.mp4\",\"durationSeconds\":180}});",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Получить список",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/videos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "videos"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Созданный материал есть в списке\", () => {",
+                  "    pm.expect(body.some(x => x.id === Number(pm.collectionVariables.get(\"videoId\")))).to.equal(true);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Получить по ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/videos/{{videoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "videos",
+                "{{videoId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Все поля совпадают\", () => {",
+                  "    pm.expect(body).to.deep.equal({id: Number(pm.collectionVariables.get(\"videoId\")), ...{\"title\":\"В студии\",\"url\":\"https://example.org/studio.mp4\",\"durationSeconds\":180}});",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Повторить просмотр",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/videos/{{videoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "videos",
+                "{{videoId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Все поля совпадают\", () => {",
+                  "    pm.expect(body).to.deep.equal({id: Number(pm.collectionVariables.get(\"videoId\")), ...{\"title\":\"В студии\",\"url\":\"https://example.org/studio.mp4\",\"durationSeconds\":180}});",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Обновить",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/videos/{{videoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "videos",
+                "{{videoId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"В студии. Полная версия\",\n  \"url\": \"https://example.org/full.mp4\",\n  \"durationSeconds\": 420\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Все поля совпадают\", () => {",
+                  "    pm.expect(body).to.deep.equal({id: Number(pm.collectionVariables.get(\"videoId\")), ...{\"title\":\"В студии. Полная версия\",\"url\":\"https://example.org/full.mp4\",\"durationSeconds\":420}});",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Проверить обновление",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/videos/{{videoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "videos",
+                "{{videoId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Все поля совпадают\", () => {",
+                  "    pm.expect(body).to.deep.equal({id: Number(pm.collectionVariables.get(\"videoId\")), ...{\"title\":\"В студии. Полная версия\",\"url\":\"https://example.org/full.mp4\",\"durationSeconds\":420}});",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Подкасты",
+      "item": [
+        {
+          "name": "Создать",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/podcasts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "podcasts"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"За микрофоном\",\n  \"episodes\": [\n    {\n      \"number\": 1,\n      \"title\": \"Пилот\",\n      \"audioUrl\": \"https://example.org/pilot.mp3\",\n      \"durationSeconds\": 720\n    },\n    {\n      \"number\": 2,\n      \"title\": \"Первый гость\",\n      \"audioUrl\": \"https://example.org/guest.mp3\",\n      \"durationSeconds\": 900\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Выдан идентификатор и заголовок Location\", () => {",
+                  "    pm.expect(body.id).to.be.above(0);",
+                  "    pm.expect(pm.response.headers.get(\"Location\")).to.include(\"/api/podcasts/\" + body.id);",
+                  "});",
+                  "pm.collectionVariables.set(\"podcastId\", String(body.id));",
+                  "pm.test(\"Все поля совпадают\", () => {",
+                  "    pm.expect(body).to.deep.equal({id: Number(pm.collectionVariables.get(\"podcastId\")), ...{\"title\":\"За микрофоном\",\"episodes\":[{\"number\":1,\"title\":\"Пилот\",\"audioUrl\":\"https://example.org/pilot.mp3\",\"durationSeconds\":720},{\"number\":2,\"title\":\"Первый гость\",\"audioUrl\":\"https://example.org/guest.mp3\",\"durationSeconds\":900}]}});",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Получить список",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/podcasts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "podcasts"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Созданный материал есть в списке\", () => {",
+                  "    pm.expect(body.some(x => x.id === Number(pm.collectionVariables.get(\"podcastId\")))).to.equal(true);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Получить по ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/podcasts/{{podcastId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "podcasts",
+                "{{podcastId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Все поля совпадают\", () => {",
+                  "    pm.expect(body).to.deep.equal({id: Number(pm.collectionVariables.get(\"podcastId\")), ...{\"title\":\"За микрофоном\",\"episodes\":[{\"number\":1,\"title\":\"Пилот\",\"audioUrl\":\"https://example.org/pilot.mp3\",\"durationSeconds\":720},{\"number\":2,\"title\":\"Первый гость\",\"audioUrl\":\"https://example.org/guest.mp3\",\"durationSeconds\":900}]}});",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Повторить просмотр",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/podcasts/{{podcastId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "podcasts",
+                "{{podcastId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Все поля совпадают\", () => {",
+                  "    pm.expect(body).to.deep.equal({id: Number(pm.collectionVariables.get(\"podcastId\")), ...{\"title\":\"За микрофоном\",\"episodes\":[{\"number\":1,\"title\":\"Пилот\",\"audioUrl\":\"https://example.org/pilot.mp3\",\"durationSeconds\":720},{\"number\":2,\"title\":\"Первый гость\",\"audioUrl\":\"https://example.org/guest.mp3\",\"durationSeconds\":900}]}});",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Обновить",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/podcasts/{{podcastId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "podcasts",
+                "{{podcastId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"За микрофоном. Сезон 1\",\n  \"episodes\": [\n    {\n      \"number\": 2,\n      \"title\": \"Беседа с режиссёром\",\n      \"audioUrl\": \"https://example.org/director.mp3\",\n      \"durationSeconds\": 950\n    },\n    {\n      \"number\": 3,\n      \"title\": \"Итоги\",\n      \"audioUrl\": \"https://example.org/finale.mp3\",\n      \"durationSeconds\": 310\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Все поля совпадают\", () => {",
+                  "    pm.expect(body).to.deep.equal({id: Number(pm.collectionVariables.get(\"podcastId\")), ...{\"title\":\"За микрофоном. Сезон 1\",\"episodes\":[{\"number\":2,\"title\":\"Беседа с режиссёром\",\"audioUrl\":\"https://example.org/director.mp3\",\"durationSeconds\":950},{\"number\":3,\"title\":\"Итоги\",\"audioUrl\":\"https://example.org/finale.mp3\",\"durationSeconds\":310}]}});",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Проверить обновление",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/podcasts/{{podcastId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "podcasts",
+                "{{podcastId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Все поля совпадают\", () => {",
+                  "    pm.expect(body).to.deep.equal({id: Number(pm.collectionVariables.get(\"podcastId\")), ...{\"title\":\"За микрофоном. Сезон 1\",\"episodes\":[{\"number\":2,\"title\":\"Беседа с режиссёром\",\"audioUrl\":\"https://example.org/director.mp3\",\"durationSeconds\":950},{\"number\":3,\"title\":\"Итоги\",\"audioUrl\":\"https://example.org/finale.mp3\",\"durationSeconds\":310}]}});",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Рейтинг и валидация",
+      "item": [
+        {
+          "name": "Топ за последние 60 минут",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/popular",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "popular"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"До 10 материалов по убыванию просмотров\", () => {",
+                  "    pm.expect(body).to.be.an(\"array\").and.not.empty;",
+                  "    pm.expect(body.length).to.be.at.most(10);",
+                  "    body.forEach((entry, i) => {",
+                  "        pm.expect(entry.views).to.be.above(0);",
+                  "        pm.expect(entry.type).to.be.oneOf([\"ARTICLE\", \"VIDEO\", \"PODCAST\"]);",
+                  "        if (i > 0) pm.expect(entry.views).to.be.at.most(body[i-1].views);",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Статьи — невалидные данные",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/articles",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "articles"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \" \",\n  \"text\": \"Заметка\",\n  \"author\": \"\",\n  \"publicationDate\": \"2026-03-20\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Единая структура ошибки\", () => {",
+                  "    pm.expect(body.status).to.equal(400);",
+                  "    pm.expect(body.message).to.be.a(\"string\").and.not.empty;",
+                  "    pm.expect(body.path).to.include(\"/api/\");",
+                  "    pm.expect(body.errors).to.be.an(\"object\");",
+                  "});",
+                  "pm.test(\"Ошибка в поле title\", () => pm.expect(body.errors.title).to.be.a(\"string\").and.not.empty);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Видео — невалидные данные",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/videos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "videos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"В студии\",\n  \"url\": \"not-a-url\",\n  \"durationSeconds\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Единая структура ошибки\", () => {",
+                  "    pm.expect(body.status).to.equal(400);",
+                  "    pm.expect(body.message).to.be.a(\"string\").and.not.empty;",
+                  "    pm.expect(body.path).to.include(\"/api/\");",
+                  "    pm.expect(body.errors).to.be.an(\"object\");",
+                  "});",
+                  "pm.test(\"Ошибка в поле url\", () => pm.expect(body.errors.url).to.be.a(\"string\").and.not.empty);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Подкасты — невалидные данные",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/podcasts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "podcasts"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"За микрофоном\",\n  \"episodes\": [\n    {\n      \"number\": 1,\n      \"title\": \"Пилот\",\n      \"audioUrl\": \"https://example.org/pilot.mp3\",\n      \"durationSeconds\": 720\n    },\n    {\n      \"number\": 1,\n      \"title\": \"Дубль\",\n      \"audioUrl\": \"https://example.org/repeat.mp3\",\n      \"durationSeconds\": 90\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Единая структура ошибки\", () => {",
+                  "    pm.expect(body.status).to.equal(400);",
+                  "    pm.expect(body.message).to.be.a(\"string\").and.not.empty;",
+                  "    pm.expect(body.path).to.include(\"/api/\");",
+                  "    pm.expect(body.errors).to.be.an(\"object\");",
+                  "});",
+                  "pm.test(\"Ошибка в поле episodes\", () => pm.expect(body.errors.episodes).to.be.a(\"string\").and.not.empty);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5. Удаление и проверка 404",
+      "item": [
+        {
+          "name": "Статьи — удалить",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/articles/{{articleId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "articles",
+                "{{articleId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));",
+                  "pm.test(\"Пустой ответ\", () => pm.expect(pm.response.text()).to.equal(\"\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Статьи — запрос после удаления",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/articles/{{articleId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "articles",
+                "{{articleId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Единая структура ошибки\", () => {",
+                  "    pm.expect(body.status).to.equal(404);",
+                  "    pm.expect(body.message).to.be.a(\"string\").and.not.empty;",
+                  "    pm.expect(body.path).to.include(\"/api/\");",
+                  "    pm.expect(body.errors).to.be.an(\"object\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Видео — удалить",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/videos/{{videoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "videos",
+                "{{videoId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));",
+                  "pm.test(\"Пустой ответ\", () => pm.expect(pm.response.text()).to.equal(\"\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Видео — запрос после удаления",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/videos/{{videoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "videos",
+                "{{videoId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Единая структура ошибки\", () => {",
+                  "    pm.expect(body.status).to.equal(404);",
+                  "    pm.expect(body.message).to.be.a(\"string\").and.not.empty;",
+                  "    pm.expect(body.path).to.include(\"/api/\");",
+                  "    pm.expect(body.errors).to.be.an(\"object\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Подкасты — удалить",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/podcasts/{{podcastId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "podcasts",
+                "{{podcastId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));",
+                  "pm.test(\"Пустой ответ\", () => pm.expect(pm.response.text()).to.equal(\"\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Подкасты — запрос после удаления",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/podcasts/{{podcastId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "podcasts",
+                "{{podcastId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Единая структура ошибки\", () => {",
+                  "    pm.expect(body.status).to.equal(404);",
+                  "    pm.expect(body.message).to.be.a(\"string\").and.not.empty;",
+                  "    pm.expect(body.path).to.include(\"/api/\");",
+                  "    pm.expect(body.errors).to.be.an(\"object\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
